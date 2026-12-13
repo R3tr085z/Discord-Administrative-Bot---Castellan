@@ -1,0 +1,8 @@
+user ALL=(ALL) NOPASSWD: /usr/sbin/useradd
+user ALL=(ALL) NOPASSWD: /usr/sbin/userdel
+user ALL=(ALL) NOPASSWD: /usr/sbin/groupadd
+user ALL=(ALL) NOPASSWD: /usr/sbin/groupdel
+user ALL=(ALL) NOPASSWD: /usr/bin/gpasswd
+user ALL=(ALL) NOPASSWD: /usr/sbin/usermod
+
+//what we need to use in "sudo visudo" if we want different user to have bot using permissions :p 
