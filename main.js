@@ -28,7 +28,7 @@ client.on(Events.InteractionCreate, async interaction => {
             .setDescription('Dostepne funkcje systemu Linux')
             .addFields(
                 {name: 'UFW', value: '`/ufw` - zarzadzanie UFW'},
-                {name: 'SSH', value: '`/ssh` - zarzadzanie SSH'},
+                {name: 'SSH', value: '`/ssh` - zarzadzanie SSH, uzyj `/panelssh` do zobaczenia opcji'},
                 {name: 'Grupy', value: '`/groups` - Zarzadzanie grupami'},
                 {name: 'Uprawnienia', value: '`/chmod` - nadawanie uprawnien'},
                 {name: 'Kopie zapasowe', value: '`/backup` - tworzenie backup-u'},
@@ -37,6 +37,24 @@ client.on(Events.InteractionCreate, async interaction => {
                 {name: 'Kto jest zalogowany', value: '`/whoami` - mowi jako kto jestes zalogowany'},
                 {name: 'Tworzenie uzytkownka', value: '`/useradd` - tworzy uzytkownika'},
                 {name: 'Usuwanie uzytkownika', value: '`/deluser` usuwa uzytkownika'}
+            )
+            .setFooter({ text: 'Castellan Linux Administrator Bot'});
+        await interaction.reply({ embeds: [panel]});
+    };
+
+    if (interaction.commandName === 'panelssh') {
+        const panel = new EmbedBuilder()
+            .setColor(0x8000ff)
+            .setTitle('Panel SSH dla Administratora')
+            .setDescription('Dostepne funkcje uslugi SSH')
+            .addFields(
+                {name: 'Aktualizacja', value: '`1` - Aktualizuje SSH'},
+                {name: 'Reinstalacja', value: '`2` - Reinstalacja SSH'},
+                {name: 'Status', value: '`3` - Status uslugi SSH'},
+                {name: 'Start', value: '`4` - Wlacza usluge SSH'},
+                {name: 'Stop', value: '`5` - zatrzymuje SSH'},
+                {name: 'Restart', value: '`6` - Restartuje SSH'},
+
             )
             .setFooter({ text: 'Castellan Linux Administrator Bot'});
         await interaction.reply({ embeds: [panel]});
@@ -57,9 +75,19 @@ client.on(Events.InteractionCreate, async interaction => {
         });
     };
 
-    //if (interaction.commandName === 'backup') {
-            // Tutaj ty musisz zrobic krycha
-   // };
+    if (interaction.commandName === 'backup') {
+         exec(`./backup.sh`,
+            (err, stdout, stderr) => {
+                console.log("STDOUT:", stdout);
+                console.log("STDERR:", stderr);
+            if (err) {
+                    return interaction.reply(`Blad: ${err.message}`);
+                } else {
+                    interaction.reply(stdout || 'backup zostaly wykonany');
+                }
+            }
+         );   
+    };
 
     if (interaction.commandName === 'ufw') {
         const opcja = interaction.options.getString('opcja');
@@ -100,7 +128,7 @@ client.on(Events.InteractionCreate, async interaction => {
             if (err) {
                     return interaction.reply(`Blad: ${err.message}`);
                 } else {
-                    interaction.reply(stdout || 'logi zostaly udostepnione');
+                    interaction.reply(`\`\`\`${stdout}\`\`\`` || 'logi zostaly udostepnione');
                 }
             }
          );
@@ -108,15 +136,17 @@ client.on(Events.InteractionCreate, async interaction => {
     
     if (interaction.commandName === 'useradd') {
         const username = interaction.options.getString('username');
+        const password = interaction.options.getString('password');
         console.log('Dodanie:', username);
-        exec(`./adduser.sh ${username}`,
+        console.log('Dodanie:', password);
+        exec(`./adduser.sh ${username} ${password}`,
             (err, stdout, stderr) => {
                 console.log("STDOUT:", stdout);
                 console.log("STDERR:", stderr);
                 if (err) {
                     return interaction.reply(`Blad: ${err.message}`);
                 } else {
-                    interaction.reply(stdout || 'Uzytkownik wlasnie zostal dodany... Nya :3');
+                    interaction.reply(stdout|| 'Uzytkownik wlasnie zostal dodany... Nya :3');
                 }
                 
             }
@@ -151,7 +181,7 @@ client.on(Events.InteractionCreate, async interaction => {
                 if (err) {
                     return interaction.reply(`Blad: ${err.message}`);
                 } else {
-                    interaction.reply(stdout || 'Polecenie SSH zostalo wykonane pomyslnie');
+                    interaction.reply(`\`\`\`${stdout}\`\`\``);
                 }
             }
         );
@@ -171,7 +201,7 @@ client.on(Events.InteractionCreate, async interaction => {
                 if (err) {
                     return interaction.reply(`Blad: ${err.message}`);
                 } else {
-                    interaction.reply(stdout || 'Polecenie zostalo wykonane pomyslnie');
+                    interaction.reply(`\`\`\`${stdout}\`\`\``);
                 }
             }
         );

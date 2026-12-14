@@ -15,6 +15,12 @@ const commands = [
                 description: 'Nazwa uzytkownika', 
                 type: 3, //string
                 required: true
+            },
+            {
+                name: 'password',
+                description: 'Haslo dla uzytkownika',
+                type: 3,
+                required: true
             }
         ]
     },
@@ -66,7 +72,7 @@ const commands = [
         name: 'sshstatus', description: 'Menu zarzadania SSH', options: [
             {
                 name: 'number',
-                description: '1. status 2. start 3. stop 4. restart 5. log kluczem 6. log haslem',
+                description: 'podaj numer zadania (w razie potrzeby skorzystaj z /panelssh)',
                 type: 3,
                 required: true
 
@@ -111,6 +117,13 @@ const commands = [
                 required: true
             },
         ]
+    },
+    {
+        name: 'panelssh',
+        description: 'Wyswietla panel dla Uslugi SSH',
+    },
+    {
+        name: 'backup', description: 'Robi Backup... wow co?'
     },
 
 

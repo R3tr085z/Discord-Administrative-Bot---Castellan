@@ -1,58 +1,70 @@
 #!/bin/bash
 
-podopcja=
-case $podopcja in
 
-  1)
-      systemctl status ssh --no-pager
-      ;;
+aktualizuj_ssh() {
 
-  2)
-      systemctl start ssh
+    echo "Sprawdzanie aktualizacji..."
+    apt update || return 1
 
-      if [ $? -eq 0 ]
-      then
-          echo "SSH uruchomione"
-      else
-          echo "Blad uruchamia SSH"
-      fi
-      ;;
+    echo "Aktualizowanie SSH..."
+    apt install --only-upgrade -y openssh-server || return 1
 
-  3)
-      systemctl stop ssh
-      if [ $? -eq 0 ]
-      then
-          echo "SSH zatrzymane"
-      else
-          echo "Blad zatrzymywania SSH"
-      fi
-      ;;
+    echo "Aktualizacja SSH zakonczona!"
+}
 
-  4)
-      systemctl restart ssh
+reinstaluj_ssh() {
 
-      if [ $? -eq 0 ]
-      then
-          echo "SSH zostalo zresetowane"
-      else
-          echo "Blad restartu SSH"
-      fi
-      ;;
+    echo "UWAGA! Ta operacja usunie SSH i jego konfiguracje."
 
-  5)
-     sed -i 's/^#*PasswordAuthentication.*/PasswordAuthenitcation no/' /etc/ssh/sshd_config
-     systemctl restart ssh
-     echo "Wlaczono logowanie kluczem SSH"
-     echo "Logowanie haslem zostalo wylaczone"
-     ;;
+    read -r -p "Czy na pewno kontynuowac? (t/n): " decyzja
 
-  6)
-     sed -i 's/^#*passwordAuthentication.*/PasswordAuthentication yes/' /etc/ssh/sshd_config
-     systemctl restart ssh
-     echo "Wlaczono logowanie haslem"
-     ;;
+    if [[ "$decyzja" == "t" || "$decyzja" == "T" ]]; then
 
-  *)
-      echo "Nieprawidlowa opcja"
-      ;;
- esac
+        apt purge -y openssh-server || return 1
+        apt update || return 1
+        apt install -y openssh-server || return 1
+
+        systemctl enable --now ssh || return 1
+
+        echo "Reinstalacja SSH zakonczona!"
+
+    else
+        echo "Anulowano reinstalacje."
+    fi
+}
+
+podopcja="$1"
+case "$podopcja" in 
+
+            1)
+                aktualizuj_ssh
+                ;;
+
+            2)
+                reinstaluj_ssh
+                ;;
+
+            3)
+                systemctl status ssh --no-pager
+                ;;
+
+            4)
+                systemctl start ssh
+                echo "Usluga SSH uruchomiona."
+                ;;
+
+            5)
+                systemctl stop ssh
+                echo "Usluga SSH zatrzymana."
+                ;;
+
+            6)
+                systemctl restart ssh
+                echo "Usluga SSH zrestartowana."
+                ;;
+
+            *)
+                echo "Niepoprawna opcja! Sprobuj ponownie."
+                ;;
+
+        esac
